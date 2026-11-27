@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestor Integral ESP32 - MicroPython</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 750px; margin: 2rem auto; padding: 0 1rem; }
+        .card { border: 1px solid #ddd; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+        button { padding: 8px 14px; margin: 4px 4px 4px 0; cursor: pointer; }
+        textarea { width: 100%; height: 140px; font-family: monospace; margin-top: 8px; }
+        progress { width: 100%; height: 20px; margin-top: 8px; display: none; }
+        #consola { background: #1e1e1e; color: #00ff66; padding: 10px; height: 180px; overflow-y: auto; font-family: monospace; font-size: 13px; }
+        .badge { padding: 4px 8px; border-radius: 4px; font-weight: bold; font-size: 12px; background: #eee; }
+    </style>
+</head>
+<body>
+    <h2>Gestor Web ESP32 (Flasheo + Apps)</h2>
+
+    <!-- SECCIÓN 1: FLASHEO DE FIRMWARE -->
+    <div class="card">
+        <h3>1. Instalación Inicial de MicroPython (.bin)</h3>
+        <p><small>Descarga el <code>.bin</code> para tu placa desde <a href="https://micropython.org/download/" target="_blank">micropython.org/download</a>.</small></p>
+        <input type="file" id="archivoBin" accept=".bin">
+        <button id="btnFlashear">Flashear Firmware</button>
+        <progress id="progresoFlash" value="0" max="100"></progress>
+    </div>
+
+    <!-- SECCIÓN 2: CONEXIÓN Y CHEQUEO -->
+    <div class="card">
+        <h3>2. Conexión y Chequeo de Estado <span id="estadoBadge" class="badge">Desconectado</span></h3>
+        <button id="btnConectar">Conectar ESP32 (USB)</button>
+        <button id="btnChequear">Chequear Conexión / MicroPython</button>
+        <button id="btnDesconectar">Desconectar</button>
+        <button id="btnInstalarBase" style="background: #d1ecf1;">Instalar Sistema Base (OLED + Control)</button>
+
+    </div>
+
+    <!-- SECCIÓN 3: CONTROL Y GESTOR DE APLICACIONES (.PY) -->
+    <div class="card">
+        <h3>3. Control Hardware y Gestor de Apps (.py)</h3>
+        
+        <!-- Hardware directo -->
+        <button onclick="enviarComando({accion: 'led', valor: 1})">Encender LED</button>
+        <button onclick="enviarComando({accion: 'led', valor: 0})">Apagar LED</button>
+        
+        <div style="margin-top: 12px;">
+            <label><strong>Pantalla OLED (máx. 5 líneas):</strong></label><br>
+            <textarea id="textoOled" style="height: 80px;">Hola desde Web!
+Heltec WiFi V3
+MicroPython OK</textarea><br>
+            <button onclick="enviarOled()">Enviar a OLED</button>
+            <button onclick="enviarComando({accion: 'oled', lineas: []})">Limpiar OLED</button>
+        </div>
+        <hr>
+
+        <!-- Gestor de múltiples apps -->
+        <h4>Gestor de Programas en el ESP32</h4>
+        <div style="margin-bottom: 8px;">
+            <button onclick="enviarComando({accion: 'listar'})">Actualizar Lista de Apps</button>
+            <select id="listaApps" style="padding: 7px; min-width: 180px;">
+                <option value="">-- Pulsa Actualizar Lista --</option>
+            </select>
+            <button onclick="ejecutarAppSeleccionada()">Ejecutar</button>
+            <button onclick="borrarAppSeleccionada()" style="background: #f8d7da;">Borrar</button>
+        </div>
+
+        <label><strong>Nombre del archivo nuevo:</strong></label>
+        <input type="text" id="nombreArchivo" value="parpadeo.py" style="padding: 6px; margin-bottom: 6px;">
+        <textarea id="editorCodigo">import time, machine
+pin = machine.Pin(35, machine.Pin.OUT)
+for _ in range(6):
+    pin.value(not pin.value())
+    time.sleep(0.2)
+print("App ejecutada correctamente")</textarea><br>
+        <button onclick="instalarPrograma()">Guardar App en ESP32</button>
+    </div>
+
+    <h3>Consola del Sistema</h3>
+    <div id="consola"></div>
+
+    <!-- Cargamos esptool-js como módulo ES desde CDN -->
+    <script type="module" src="serial.js"></script>
+</body>
+</html>
